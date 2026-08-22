@@ -998,10 +998,119 @@ body {
   .side-panel { margin: 0 10px 18px; }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
 
-<!-- MODAL BIENVENIDA (visible solo la primera vez) -->
+<!-- ══ MODAL REGISTRO / VERIFICACIÓN ══ -->
+<div class="modal-overlay" id="modalRegistro" style="display:none;">
+  <div class="modal-box">
+
+    <!-- PASO 1: Email -->
+    <div id="regPaso1">
+      <div class="modal-icon">📅</div>
+      <h2>Agenda Ejecutiva</h2>
+      <p>Ingresa tu email para acceder.<br>Te enviaremos un código de verificación.</p>
+      <input class="modal-input" type="email" id="regEmail"
+             placeholder="tucorreo@gmail.com"
+             maxlength="80"
+             onkeydown="if(event.key==='Enter') enviarCodigo()">
+      <button class="btn-modal-ok" onclick="enviarCodigo()" id="btnEnviar">
+        Enviar código ✉️
+      </button>
+      <div id="regMsg1" style="font-size:.78rem;margin-top:10px;color:var(--gris);min-height:20px;"></div>
+    </div>
+
+    <!-- PASO 2: Código -->
+    <div id="regPaso2" style="display:none;">
+      <div class="modal-icon">✉️</div>
+      <h2>Revisa tu email</h2>
+      <p id="regPaso2Txt">Enviamos un código de 6 dígitos a tu correo.</p>
+      <input class="modal-input" type="text" id="regCodigo"
+             placeholder="_ _ _ _ _ _"
+             maxlength="6"
+             inputmode="numeric"
+             onkeydown="if(event.key==='Enter') verificarCodigo()">
+      <button class="btn-modal-ok" onclick="verificarCodigo()">Verificar ✓</button>
+      <div id="regMsg2" style="font-size:.78rem;margin-top:10px;color:var(--gris);min-height:20px;"></div>
+      <button onclick="volverPaso1()" style="margin-top:8px;background:none;border:none;color:var(--gris);font-size:.78rem;cursor:pointer;text-decoration:underline;">← Cambiar email</button>
+    </div>
+
+  </div>
+</div>
+<!-- ══ MODAL INSTRUCCIONES ══ -->
+<div class="modal-overlay" id="modalInstrucciones" style="display:none;align-items:flex-start;overflow-y:auto;padding:20px;">
+  <div class="modal-box" style="max-width:420px;text-align:left;padding:24px 20px 20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="font-family:var(--font-display);font-size:1.1rem;color:var(--azul);">📖 Cómo usar la Agenda</h2>
+      <button onclick="cerrarInstrucciones()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--gris);">✕</button>
+    </div>
+    <div style="font-size:.84rem;color:var(--azul);line-height:1.7;">
+
+      <div style="background:var(--azul);color:var(--beige);border-radius:8px;padding:10px 14px;margin-bottom:12px;">
+        <strong style="color:var(--amarillo);">📅 Calendario</strong><br>
+        Toca cualquier día para abrirlo. La app leerá en voz alta tus actividades del día automáticamente.
+      </div>
+
+      <div style="margin-bottom:8px;padding:10px 14px;background:var(--olivo-lt);border-radius:8px;border-left:3px solid var(--olivo);">
+        <strong>📝 Nota</strong> — escribe texto libre para recordar algo. Agrega un sticker para identificarlo en el calendario.
+      </div>
+      <div style="margin-bottom:8px;padding:10px 14px;background:#FFF3CC;border-radius:8px;border-left:3px solid var(--amarillo-dk);">
+        <strong>📅 Evento</strong> — anota una cita con hora y lugar.
+      </div>
+      <div style="margin-bottom:8px;padding:10px 14px;background:var(--marron-lt);border-radius:8px;border-left:3px solid var(--marron);">
+        <strong>🎙️ Audio</strong> — graba un mensaje de voz. Toca ⏺ Grabar, habla y luego ⏹ Detener. Escúchalo antes de guardar.
+      </div>
+      <div style="margin-bottom:8px;padding:10px 14px;background:#E8F5E9;border-radius:8px;border-left:3px solid #2E7D32;">
+        <strong>💬 WhatsApp</strong> — escribe el mensaje en Título y el número con código de país sin espacios (ej: 584141234567). Al guardar toca <em>"Abrir WhatsApp"</em> para enviar directo.<br><br>
+        <strong>💡 Tip:</strong> Si no tienes el número del contacto o no tienes acceso a tus contactos, escribe tu propio número en el campo de teléfono. El mensaje llegará a tu WhatsApp y desde allí lo reenvías a quien decidas.
+      </div>
+      <div style="margin-bottom:8px;padding:10px 14px;background:#EEE8FF;border-radius:8px;border-left:3px solid #6A1B9A;">
+        <strong>🧮 Calculadora</strong> — toca los números y operadores (+, −, ×, ÷). Usa % para porcentajes. El historial muestra tus últimas operaciones. Toca C para limpiar.
+      </div>
+
+      <div style="background:var(--beige-dk);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <strong>🗑️ Borrar actividades</strong> — dentro de cualquier día toca la ✕ que aparece a la derecha de cada actividad para eliminarla.
+      </div>
+
+      <div style="background:var(--beige-dk);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <strong>🎨 Stickers</strong> — elige un emoji al crear cualquier actividad. Aparece visible en la celda del calendario para identificar el día de un vistazo.
+      </div>
+
+      <div style="background:var(--azul-lt);border-radius:8px;padding:10px 14px;margin-bottom:8px;border-left:3px solid var(--azul);">
+        <strong>🔊 Voz — ajustes con ⚙️</strong><br>
+        • <strong>Velocidad</strong> — desliza el control de Lenta a Rápida<br>
+        • <strong>Tono</strong> — desliza de Grave a Agudo<br>
+        • <strong>Idioma / voz</strong> — elige la voz del listado. Si seleccionas una voz en otro idioma, la app traduce y habla en ese idioma<br>
+        • Activa <em>"Hablar automáticamente al abrir"</em> para que la voz salude sola cada vez que entras<br>
+        • Toca <em>"Probar voz"</em> para escuchar cómo suena antes de guardar
+      </div>
+
+      <div style="background:var(--beige-dk);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <strong>✅ To-Do List</strong><br>
+        Toca la pestaña <strong>To-Do</strong> en la barra inferior.<br>
+        • Toca <strong>+ Nueva tarea</strong> para agregar un pendiente<br>
+        • Toca el círculo ○ para marcarla como realizada ✓<br>
+        • Toca ✕ para borrar una tarea individual<br>
+        • Toca <strong>🗑️ Limpiar realizados</strong> para borrar todas las completadas de una vez
+      </div>
+
+      <div style="background:var(--beige-dk);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <strong>📰 Noticias — agregar fuentes</strong><br>
+        Toca la pestaña <strong>Noticias</strong> → botón <strong>⚙️ Fuentes</strong>.<br>
+        • Activa o desactiva cada medio con el interruptor<br>
+        • Para agregar tu propia fuente: escribe el nombre, emoji, categoría y la URL del feed RSS del medio que quieres seguir<br>
+        • Toca <strong>✓ Listo — recargar noticias</strong> para ver los cambios
+      </div>
+
+      <div style="text-align:center;color:var(--gris);font-size:.75rem;margin-top:8px;">
+        Agenda Ejecutiva · by <strong>Acas</strong> · v3.0.0
+      </div>
+    </div>
+    <button class="btn-modal-ok" onclick="cerrarInstrucciones()" style="margin-top:16px;">✓ Entendido</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalBienvenida" style="display:none;">
   <div class="modal-box">
     <div class="modal-icon">📅</div>
@@ -1029,6 +1138,7 @@ body {
 <nav class="main-nav">
   <button class="main-nav-btn activo" id="nav-agenda"   onclick="mostrarSeccion('agenda')">📅 Agenda</button>
   <button class="main-nav-btn"        id="nav-noticias" onclick="mostrarSeccion('noticias')">📰 Noticias</button>
+  <button class="main-nav-btn"        id="nav-todo"     onclick="mostrarSeccion('todo')">✅ To-Do</button>
 </nav>
 
 <!-- ══ SECCIÓN AGENDA ══ -->
@@ -1051,6 +1161,7 @@ body {
   </div>
   <button class="btn-voz" id="btnVoz" onclick="hablar()">🔊 Escuchar</button>
   <button class="btn-voz" onclick="abrirAjustesVoz()" style="background:var(--azul-md);font-size:.82rem;padding:8px 12px;" title="Ajustes de voz">⚙️</button>
+  <button class="btn-voz" onclick="abrirInstrucciones()" style="background:var(--azul-md);font-size:.82rem;padding:8px 12px;" title="Instrucciones">❓</button>
 </div>
 
 <!-- MODAL AJUSTES DE VOZ -->
@@ -1249,7 +1360,39 @@ body {
   </div>
 </div>
 
-<!-- MODAL GESTIÓN DE FUENTES -->
+<!-- ══ SECCIÓN TO-DO ══ -->
+<div id="secTodo" style="display:none;">
+  <div style="max-width:1100px;margin:0 auto;padding:20px 20px 30px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <h2 style="font-family:var(--font-display);font-size:1.1rem;color:var(--azul);letter-spacing:.04em;">✅ Lista de pendientes</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm" onclick="limpiarRealizados()">🗑️ Limpiar realizados</button>
+        <button class="btn-sm primario" onclick="abrirNuevaTarea()">+ Nueva tarea</button>
+      </div>
+    </div>
+
+    <!-- Formulario nueva tarea -->
+    <div id="todoForm" style="display:none;background:var(--blanco);border:1px solid var(--beige-dk);border-radius:10px;padding:16px;margin-bottom:16px;">
+      <div class="frow full" style="margin-bottom:10px;">
+        <label style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);">Tarea</label>
+        <input type="text" id="todoInput" placeholder="Escribe una tarea…"
+               style="border:1px solid var(--beige-dk);border-radius:6px;padding:8px 10px;font-size:.88rem;background:var(--beige);color:var(--azul);outline:none;font-family:var(--font-body);"
+               onkeydown="if(event.key==='Enter') guardarTarea()">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-exec btn-guardar" onclick="guardarTarea()">Guardar</button>
+        <button class="btn-exec btn-cancel"  onclick="cerrarNuevaTarea()">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Lista de tareas -->
+    <div id="todoLista"></div>
+    <div id="todoVacio" style="text-align:center;padding:40px;color:var(--gris);font-size:.88rem;display:none;">
+      No tienes tareas pendientes.<br>
+      <span style="font-size:1.5rem;">✨</span>
+    </div>
+  </div>
+</div>
 <div class="fuentes-overlay" id="fuentesOverlay" style="display:none;">
   <div class="fuentes-box">
     <h3>
@@ -1390,11 +1533,15 @@ function openPanel(){
   document.getElementById('panelTitle').textContent =
     `${d} de ${MONTHS[m].charAt(0)+MONTHS[m].slice(1).toLowerCase()} ${y}`;
   panel.style.display = 'block';
-  // Forzar selType para que todos los elementos sean visibles
   selType(selType_);
   setTimeout(function(){ renderStickerGrid(); }, 100);
   renderDayItems();
   panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  // Leer actividades del día si hay entradas
+  const k = key(y, m, d);
+  if(data[k] && data[k].length){
+    setTimeout(() => leerDia(y, m, d), 600);
+  }
 }
 
 function closePanel(){
@@ -1530,7 +1677,6 @@ async function startRecording(){
     preview.style.display = 'block';
     document.getElementById('recStatus').innerHTML =
       '<span style="color:var(--olivo);">✔ Grabación lista. Escúchala antes de guardar.</span>';
-
     const reader = new FileReader();
     reader.onloadend = () => { pendingAudioB64 = reader.result; };
     reader.readAsDataURL(blob);
@@ -1632,7 +1778,9 @@ function renderDayItems(){
       <div class="item-body">
         <strong>${it.sticker ? it.sticker+' ' : ''}${it.title}</strong>
         <span>${[typeLabel(it.type), it.time, it.detail, it.note].filter(Boolean).join(' · ')}</span>
-        ${it.audioB64 ? `<audio controls src="${it.audioB64}" style="width:100%;margin-top:6px;border-radius:6px;accent-color:var(--marron);"></audio>` : ''}
+        ${it.audioB64 ? `
+          <audio controls src="${it.audioB64}" style="width:100%;margin-top:6px;border-radius:6px;accent-color:var(--marron);"></audio>
+        ` : ''}
         ${it.phone ? `<div style="margin-top:4px;"><a href="https://wa.me/${it.phone}?text=${encodeURIComponent(it.title)}" target="_blank" style="font-size:.76rem;color:#2E7D32;font-weight:700;text-decoration:none;">💬 Abrir WhatsApp</a></div>` : ''}
       </div>
       <button class="item-del" onclick="deleteItem('${k}',${it.id})">✕</button>
@@ -1722,6 +1870,132 @@ function calcBtn(v){
 }
 
 
+// ════════════════════════════
+// INSTRUCCIONES
+// ════════════════════════════
+function abrirInstrucciones(){
+  document.getElementById('modalInstrucciones').style.display = 'flex';
+}
+
+function cerrarInstrucciones(){
+  document.getElementById('modalInstrucciones').style.display = 'none';
+  localStorage.setItem('agenda_instrucciones_vistas', '1');
+}
+
+function mostrarInstruccionesSiNecesario(){
+  if(!localStorage.getItem('agenda_instrucciones_vistas')){
+    setTimeout(() => abrirInstrucciones(), 800);
+  }
+}
+
+// ════════════════════════════
+// LECTURA DEL DÍA AL ABRIR
+// ════════════════════════════
+function leerDia(y, m, d){
+  if(!('speechSynthesis' in window)) return;
+  const k = key(y, m, d);
+  const items = data[k] || [];
+  if(!items.length) return;
+  const noAudio = items.filter(x => x.type !== 'audio');
+  if(!noAudio.length) return;
+  const lista = noAudio.map(it => `${it.title}${it.time ? ' a las ' + it.time : ''}`).join(', ');
+  const texto = `${DAYS[new Date(y,m,d).getDay()]} ${d} de ${MESES_ES[m]}. ${noAudio.length === 1 ? 'Tienes una actividad' : 'Tienes ' + noAudio.length + ' actividades'}: ${lista}.`;
+  hablarTexto(texto);
+}
+
+
+// ════════════════════════════
+const EMAILJS_SERVICE  = 'service_avtgs9a';
+const EMAILJS_TEMPLATE = 'template_r37gpce';
+const EMAILJS_KEY      = 'efwwRoO170ihM2Aqt';
+
+emailjs.init(EMAILJS_KEY);
+
+let regCodigoGenerado = '';
+let regEmailUsuario   = '';
+let regExpira         = 0;
+
+function mostrarRegistroSiNecesario(){
+  const registrado = localStorage.getItem('agenda_registrado');
+  if(!registrado){
+    document.getElementById('modalRegistro').style.display = 'flex';
+  } else {
+    mostrarModalSiNecesario();
+    vozAutoSiConfigada();
+  }
+}
+
+function volverPaso1(){
+  document.getElementById('regPaso1').style.display = 'block';
+  document.getElementById('regPaso2').style.display = 'none';
+  document.getElementById('regMsg1').textContent = '';
+  document.getElementById('regMsg2').textContent = '';
+}
+
+async function enviarCodigo(){
+  const email = document.getElementById('regEmail').value.trim();
+  const msg1  = document.getElementById('regMsg1');
+
+  if(!email || !email.includes('@')){
+    msg1.style.color = '#b00';
+    msg1.textContent = '⚠️ Escribe un email válido.';
+    return;
+  }
+
+  const btn = document.getElementById('btnEnviar');
+  btn.textContent = 'Enviando…';
+  btn.disabled = true;
+  msg1.style.color = 'var(--gris)';
+  msg1.textContent = 'Generando código…';
+
+  regCodigoGenerado = String(Math.floor(100000 + Math.random() * 900000));
+  regEmailUsuario   = email;
+  regExpira         = Date.now() + 10 * 60 * 1000;
+
+  try {
+    await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+      email:  email,
+      codigo: regCodigoGenerado,
+    });
+    document.getElementById('regPaso2Txt').textContent =
+      `Enviamos un código de 6 dígitos a ${email}`;
+    document.getElementById('regPaso1').style.display = 'none';
+    document.getElementById('regPaso2').style.display = 'block';
+    setTimeout(() => document.getElementById('regCodigo').focus(), 100);
+  } catch(e){
+    msg1.style.color = '#b00';
+    msg1.textContent = '⚠️ No se pudo enviar. Verifica tu conexión.';
+  }
+
+  btn.textContent = 'Enviar código ✉️';
+  btn.disabled = false;
+}
+
+function verificarCodigo(){
+  const ingresado = document.getElementById('regCodigo').value.trim();
+  const msg2      = document.getElementById('regMsg2');
+
+  if(Date.now() > regExpira){
+    msg2.style.color = '#b00';
+    msg2.textContent = '⚠️ El código expiró. Solicita uno nuevo.';
+    volverPaso1();
+    return;
+  }
+
+  if(ingresado !== regCodigoGenerado){
+    msg2.style.color = '#b00';
+    msg2.textContent = '⚠️ Código incorrecto. Intenta de nuevo.';
+    return;
+  }
+
+  localStorage.setItem('agenda_registrado', regEmailUsuario);
+  localStorage.setItem('agenda_email', regEmailUsuario);
+  document.getElementById('modalRegistro').style.display = 'none';
+  mostrarModalSiNecesario();
+  vozAutoSiConfigada();
+}
+
+// ════════════════════════════
 let userName = localStorage.getItem('agenda_nombre') || '';
 
 function mostrarModalSiNecesario(){
@@ -1988,9 +2262,12 @@ function vozAutoSiConfigada(){
 function mostrarSeccion(sec){
   document.getElementById('secAgenda').style.display   = sec==='agenda'   ? '' : 'none';
   document.getElementById('secNoticias').style.display = sec==='noticias' ? '' : 'none';
+  document.getElementById('secTodo').style.display     = sec==='todo'     ? '' : 'none';
   document.getElementById('nav-agenda').classList.toggle('activo',   sec==='agenda');
   document.getElementById('nav-noticias').classList.toggle('activo', sec==='noticias');
+  document.getElementById('nav-todo').classList.toggle('activo',     sec==='todo');
   if(sec==='noticias' && !noticiasYaCargadas) cargarNoticias(false);
+  if(sec==='todo') renderTodo();
 }
 
 // ════════════════════════════
@@ -2190,13 +2467,110 @@ function renderNoticias(items){
 }
 
 // ════════════════════════════
+// TO-DO LIST
+// ════════════════════════════
+let todoItems = JSON.parse(localStorage.getItem('agenda_todo') || '[]');
+
+function saveTodo(){ localStorage.setItem('agenda_todo', JSON.stringify(todoItems)); }
+
+function abrirNuevaTarea(){
+  document.getElementById('todoForm').style.display = 'block';
+  setTimeout(() => document.getElementById('todoInput').focus(), 100);
+}
+
+function cerrarNuevaTarea(){
+  document.getElementById('todoForm').style.display = 'none';
+  document.getElementById('todoInput').value = '';
+}
+
+function guardarTarea(){
+  const texto = document.getElementById('todoInput').value.trim();
+  if(!texto) return;
+  todoItems.unshift({ id: Date.now(), texto, hecho: false });
+  saveTodo();
+  cerrarNuevaTarea();
+  renderTodo();
+}
+
+function enviarATodo(texto, audioId){
+  todoItems.unshift({ id: Date.now(), texto, hecho: false });
+  saveTodo();
+  // Feedback visual
+  const div = document.getElementById('trans-' + audioId);
+  if(div) div.innerHTML += '<div style="color:var(--olivo);font-weight:700;margin-top:4px;">✔ Enviado a To-Do</div>';
+  // Si está en la pestaña de To-Do, actualizar
+  if(document.getElementById('secTodo').style.display !== 'none') renderTodo();
+}
+
+function toggleTarea(id){
+  const item = todoItems.find(x => x.id === id);
+  if(item) item.hecho = !item.hecho;
+  saveTodo();
+  renderTodo();
+}
+
+function borrarTarea(id){
+  todoItems = todoItems.filter(x => x.id !== id);
+  saveTodo();
+  renderTodo();
+}
+
+function limpiarRealizados(){
+  todoItems = todoItems.filter(x => !x.hecho);
+  saveTodo();
+  renderTodo();
+}
+
+function renderTodo(){
+  const lista  = document.getElementById('todoLista');
+  const vacio  = document.getElementById('todoVacio');
+  if(!lista) return;
+
+  if(!todoItems.length){
+    lista.innerHTML = '';
+    vacio.style.display = 'block';
+    return;
+  }
+  vacio.style.display = 'none';
+
+  const pendientes  = todoItems.filter(x => !x.hecho);
+  const realizados  = todoItems.filter(x => x.hecho);
+
+  let html = '';
+
+  if(pendientes.length){
+    html += `<div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin-bottom:8px;">Pendientes (${pendientes.length})</div>`;
+    html += pendientes.map(it => `
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--blanco);border:1px solid var(--beige-dk);border-radius:8px;margin-bottom:6px;">
+        <input type="checkbox" ${it.hecho?'checked':''} onchange="toggleTarea(${it.id})"
+          style="width:18px;height:18px;accent-color:var(--olivo);cursor:pointer;flex-shrink:0;margin-top:2px;">
+        <span style="flex:1;font-size:.88rem;color:var(--azul);line-height:1.4;">${it.texto}</span>
+        <button onclick="borrarTarea(${it.id})" style="background:none;border:none;color:var(--gris);cursor:pointer;font-size:.9rem;padding:2px 4px;border-radius:4px;">✕</button>
+      </div>`).join('');
+  }
+
+  if(realizados.length){
+    html += `<div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin:14px 0 8px;">Realizados (${realizados.length})</div>`;
+    html += realizados.map(it => `
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--beige);border:1px solid var(--beige-dk);border-radius:8px;margin-bottom:6px;opacity:.7;">
+        <input type="checkbox" checked onchange="toggleTarea(${it.id})"
+          style="width:18px;height:18px;accent-color:var(--olivo);cursor:pointer;flex-shrink:0;margin-top:2px;">
+        <span style="flex:1;font-size:.88rem;color:var(--gris);text-decoration:line-through;line-height:1.4;">${it.texto}</span>
+        <button onclick="borrarTarea(${it.id})" style="background:none;border:none;color:var(--gris);cursor:pointer;font-size:.9rem;padding:2px 4px;border-radius:4px;">✕</button>
+      </div>`).join('');
+  }
+
+  lista.innerHTML = html;
+}
+
+// ════════════════════════════
 // INIT
 // ════════════════════════════
 selType('note');
 render();
 actualizarBuenosPanel();
-mostrarModalSiNecesario();
-vozAutoSiConfigada();
+mostrarRegistroSiNecesario();
+mostrarInstruccionesSiNecesario();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
@@ -2232,7 +2606,7 @@ if ("serviceWorker" in navigator) {
     directamente en tu aplicación WhatsApp; esta app no tiene acceso a tus chats.
     Los audios grabados permanecen en tu teléfono. No utilizamos cookies,
     servidores externos ni servicios de analítica. Al usar esta app aceptas
-    estos términos. · <strong style="opacity:1;">Acas</strong> · v2.7.1
+    estos términos. · <strong style="opacity:1;">Acas</strong> · v3.0.1
   </p>
 </footer>
 </body>
