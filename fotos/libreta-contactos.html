@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Contactos">
+<meta name="theme-color" content="#0a1f44">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mis Contactos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f0f2f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+.header{background:#0a1f44;color:white;padding:14px 16px 10px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(10,31,68,.3)}
+.header-fila1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.header-titulo{font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px}
+.header-titulo svg{width:24px;height:24px;fill:#f5c200}
+.btn-agregar{background:#f5c200;color:#0a1f44;border:none;border-radius:22px;padding:9px 16px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(245,194,0,.4);transition:transform .12s}
+.btn-agregar:active{transform:scale(.96)}
+
+.idiomas{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.idiomas::-webkit-scrollbar{display:none}
+.btn-idioma{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:5px}
+.btn-idioma.activo{background:#f5c200;color:#0a1f44;border-color:#f5c200}
+
+.buscar-wrap{padding:12px 16px 6px}
+.buscar{width:100%;padding:13px 16px;font-size:17px;border:1.5px solid #c5cde0;border-radius:14px;background:white;color:#0a1f44;outline:none;transition:border-color .2s}
+.buscar:focus{border-color:#0a1f44}
+
+.contador{padding:6px 18px 2px;font-size:13px;color:#5a6a8a}
+.lista{padding:8px 16px 120px;display:flex;flex-direction:column;gap:12px}
+.sep-letra{font-size:13px;font-weight:700;color:#0a1f44;padding:10px 4px 4px;letter-spacing:1px}
+
+/* CONTACTO */
+.contacto{background:white;border-radius:16px;box-shadow:0 2px 8px rgba(10,31,68,.08);overflow:hidden}
+.contacto.privado{border-left:4px solid #f5c200}
+.contacto-header{display:flex;align-items:center;gap:14px;padding:14px 16px 10px;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.info{flex:1;min-width:0}
+.nombre{font-size:18px;font-weight:600;color:#0a1f44;display:flex;align-items:center;gap:6px}
+.badge-privado{background:#f5c200;color:#0a1f44;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;letter-spacing:.5px}
+.dato{font-size:14px;color:#5a6a8a;margin-top:3px;display:flex;align-items:center;gap:6px}
+.dato svg{width:14px;height:14px;fill:#5a6a8a;flex-shrink:0}
+.dato-numero{cursor:pointer;user-select:none}
+.chevron{width:22px;height:22px;fill:#b0bcd4;transition:transform .2s;flex-shrink:0}
+.contacto.abierto .chevron{transform:rotate(180deg)}
+
+/* ACCIONES */
+.acciones{display:none;border-top:1px solid #eef0f6;padding:12px 16px 14px;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.contacto.abierto .acciones{display:grid}
+.btn-acc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:12px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:transform .12s;text-decoration:none}
+.btn-acc:active{transform:scale(.93)}
+.btn-acc svg{width:26px;height:26px}
+.btn-llamar{background:#e8ecf7;color:#0a1f44}.btn-llamar svg{fill:#0a1f44}
+.btn-privado-call{background:#0a1f44;color:#f5c200}.btn-privado-call svg{fill:#f5c200}
+.btn-whatsapp{background:#e7f8ee;color:#128C7E}.btn-whatsapp svg{fill:#128C7E}
+.btn-correo{background:#fffbe6;color:#7a6000}.btn-correo svg{fill:#c49b00}
+.btn-editar{background:#fff3cd;color:#856404}.btn-editar svg{fill:#c49b00}
+
+.borrar-wrap{display:none}
+.contacto.abierto .borrar-wrap{display:block}
+.btn-borrar-inline{display:flex;align-items:center;justify-content:center;margin:0 16px 14px;padding:12px;border-radius:12px;background:#fff0f0;color:#b42020;border:none;font-size:14px;font-weight:600;cursor:pointer;gap:6px;width:calc(100% - 32px)}
+.btn-borrar-inline svg{width:18px;height:18px;fill:#b42020}
+
+.vacio{text-align:center;padding:60px 20px;color:#5a6a8a}
+.vacio svg{width:60px;height:60px;fill:#c5cde0;margin-bottom:14px}
+.vacio p{font-size:18px;margin-bottom:8px;color:#0a1f44;font-weight:500}
+.vacio small{font-size:14px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(10,31,68,.5);display:flex;align-items:flex-end;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.visible{opacity:1;pointer-events:all}
+.modal{background:white;border-radius:24px 24px 0 0;padding:20px 20px 36px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);max-height:92vh;overflow-y:auto}
+.overlay.visible .modal{transform:translateY(0)}
+.modal-handle{width:44px;height:4px;background:#dde3f0;border-radius:2px;margin:0 auto 18px}
+.modal-titulo{font-size:21px;font-weight:700;color:#0a1f44;margin-bottom:20px}
+
+/* FOTO */
+.foto-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:20px}
+.foto-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #e8ecf7;background:#f0f2f7;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:10px;cursor:pointer}
+.foto-preview img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.foto-preview-ini{font-size:32px;font-weight:700;color:#0a1f44}
+.foto-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-foto{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid #c5cde0;background:white;color:#0a1f44;display:flex;align-items:center;gap:5px}
+.btn-foto svg{width:16px;height:16px;fill:#0a1f44}
+.btn-quitar-foto{background:#fff0f0;color:#b42020;border-color:#ffcdd2}
+.btn-quitar-foto svg{fill:#b42020}
+input[type=file]{display:none}
+
+/* CAMPOS */
+.campo{margin-bottom:16px}
+.campo label{font-size:14px;font-weight:600;color:#3a4f7a;display:block;margin-bottom:6px}
+.campo input{width:100%;padding:15px 16px;font-size:17px;border:1.5px solid #c5cde0;border-radius:12px;background:#f5f7fc;color:#0a1f44;outline:none;transition:border-color .2s}
+.campo input:focus{border-color:#0a1f44;background:white}
+.error-msg{color:#b42020;font-size:13px;margin-top:5px;display:none}
+
+/* TOGGLE PRIVADO */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:#f5f7fc;border:1.5px solid #c5cde0;border-radius:12px;padding:14px 16px;margin-bottom:16px;cursor:pointer}
+.toggle-info{display:flex;flex-direction:column;gap:2px}
+.toggle-label{font-size:16px;font-weight:600;color:#0a1f44;display:flex;align-items:center;gap:8px}
+.toggle-label svg{width:18px;height:18px;fill:#f5c200}
+.toggle-desc{font-size:12px;color:#5a6a8a}
+.toggle-switch{width:50px;height:28px;background:#c5cde0;border-radius:14px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-switch.on{background:#0a1f44}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:white;border-radius:50%;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle-switch.on::after{transform:translateX(22px)}
+
+.modal-botones{display:flex;gap:12px;margin-top:20px}
+.btn-guardar{flex:2;padding:16px;font-size:18px;font-weight:700;background:#f5c200;color:#0a1f44;border:none;border-radius:14px;cursor:pointer;box-shadow:0 2px 8px rgba(245,194,0,.4);transition:transform .12s}
+.btn-guardar:active{transform:scale(.97)}
+.btn-cancelar{flex:1;padding:16px;font-size:17px;background:#f0f2f7;color:#5a6a8a;border:none;border-radius:14px;cursor:pointer}
+
+/* PIN MODAL */
+.pin-overlay{position:fixed;inset:0;background:rgba(10,31,68,.7);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.pin-overlay.visible{opacity:1;pointer-events:all}
+.pin-box{background:white;border-radius:20px;padding:28px 24px;width:320px;text-align:center}
+.pin-titulo{font-size:20px;font-weight:700;color:#0a1f44;margin-bottom:6px}
+.pin-sub{font-size:14px;color:#5a6a8a;margin-bottom:20px}
+.pin-puntos{display:flex;justify-content:center;gap:14px;margin-bottom:20px}
+.pin-punto{width:16px;height:16px;border-radius:50%;background:#e8ecf7;transition:background .15s}
+.pin-punto.lleno{background:#0a1f44}
+.pin-teclado{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pin-btn{padding:16px;font-size:22px;font-weight:600;background:#f5f7fc;color:#0a1f44;border:none;border-radius:12px;cursor:pointer;transition:background .12s}
+.pin-btn:active{background:#e8ecf7}
+.pin-btn.borrar{font-size:18px;color:#b42020;background:#fff0f0}
+.pin-btn.cancelar-pin{font-size:14px;color:#5a6a8a;background:#f0f2f7}
+.pin-error{color:#b42020;font-size:13px;margin-top:10px;min-height:18px}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#0a1f44;color:#f5c200;padding:13px 24px;border-radius:24px;font-size:16px;font-weight:600;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* BOTÓN INSTALAR */
+.instalar-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:250;
+  background:#0a1f44;
+  padding:14px 20px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 -4px 20px rgba(10,31,68,.25);
+  transform:translateY(100%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.instalar-bar.visible{transform:translateY(0)}
+.instalar-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.instalar-icono{width:44px;height:44px;background:#f5c200;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.instalar-icono svg{width:26px;height:26px;fill:#0a1f44}
+.instalar-texto{min-width:0}
+.instalar-titulo{font-size:15px;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.instalar-sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:1px}
+.btn-instalar{background:#f5c200;color:#0a1f44;border:none;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform .12s}
+.btn-instalar:active{transform:scale(.95)}
+.btn-cerrar-instalar{background:rgba(255,255,255,.12);color:white;border:none;border-radius:10px;padding:10px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.btn-cerrar-instalar svg{width:18px;height:18px;fill:white}
+/* PANTALLA LICENCIA */
+.lic-overlay{position:fixed;inset:0;background:#0a1f44;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;opacity:0;pointer-events:none;transition:opacity .3s}
+.lic-overlay.visible{opacity:1;pointer-events:all}
+.lic-logo{width:72px;height:72px;background:#f5c200;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.lic-logo svg{width:44px;height:44px;fill:#0a1f44}
+.lic-titulo{font-size:24px;font-weight:700;color:white;text-align:center;margin-bottom:6px}
+.lic-sub{font-size:15px;color:rgba(255,255,255,.65);text-align:center;margin-bottom:28px;line-height:1.5}
+.lic-input{width:100%;max-width:340px;padding:16px 18px;font-size:19px;font-weight:700;letter-spacing:3px;border:2px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.08);color:white;outline:none;text-align:center;text-transform:uppercase;transition:border-color .2s}
+.lic-input::placeholder{letter-spacing:1px;font-weight:400;font-size:15px;color:rgba(255,255,255,.35)}
+.lic-input:focus{border-color:#f5c200}
+.lic-error{color:#ff6b6b;font-size:14px;margin-top:10px;min-height:20px;text-align:center}
+.btn-activar{width:100%;max-width:340px;margin-top:16px;padding:17px;font-size:18px;font-weight:700;background:#f5c200;color:#0a1f44;border:none;border-radius:14px;cursor:pointer;transition:transform .12s}
+.btn-activar:active{transform:scale(.97)}
+.lic-demo{margin-top:20px;font-size:13px;color:rgba(255,255,255,.4);text-align:center;line-height:1.6}
+.lic-demo b{color:rgba(255,255,255,.7)}
+/* PANEL ADMIN */
+.admin-overlay{position:fixed;inset:0;background:rgba(10,31,68,.95);z-index:600;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.admin-overlay.visible{opacity:1;pointer-events:all}
+.admin-box{background:white;border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.admin-handle{width:44px;height:4px;background:#dde3f0;border-radius:2px;margin:0 auto 20px}
+.admin-titulo{font-size:20px;font-weight:700;color:#0a1f44;margin-bottom:4px}
+.admin-sub{font-size:13px;color:#5a6a8a;margin-bottom:20px}
+.admin-pin-wrap{margin-bottom:16px}
+.admin-pin-wrap label{font-size:13px;font-weight:600;color:#3a4f7a;display:block;margin-bottom:6px}
+.admin-pin-input{width:100%;padding:13px 16px;font-size:17px;letter-spacing:4px;border:1.5px solid #c5cde0;border-radius:12px;background:#f5f7fc;color:#0a1f44;outline:none;text-align:center}
+.admin-pin-input:focus{border-color:#0a1f44}
+.codigos-lista{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.codigo-item{background:#f5f7fc;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.codigo-item.usado{background:#fff0f0}
+.codigo-val{font-size:16px;font-weight:700;letter-spacing:2px;color:#0a1f44;font-family:monospace}
+.codigo-item.usado .codigo-val{color:#b42020;text-decoration:line-through}
+.codigo-estado{font-size:11px;font-weight:600;color:#1D9E75}
+.codigo-item.usado .codigo-estado{color:#b42020}
+.btn-copiar{background:#e8ecf7;color:#0a1f44;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-generar{width:100%;padding:15px;font-size:17px;font-weight:700;background:#0a1f44;color:#f5c200;border:none;border-radius:14px;cursor:pointer;margin-top:8px}
+.btn-cerrar-admin{width:100%;padding:14px;font-size:16px;background:#f0f2f7;color:#5a6a8a;border:none;border-radius:14px;cursor:pointer;margin-top:10px}
+.badge-activa{display:inline-flex;align-items:center;gap:6px;background:#e1f5ee;color:#0F6E56;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:20px}
+/* AYUDA */
+.ayuda-overlay{position:fixed;inset:0;background:#f0f2f7;z-index:400;overflow-y:auto;opacity:0;pointer-events:none;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s}
+.ayuda-overlay.visible{opacity:1;pointer-events:all;transform:translateX(0)}
+.ayuda-header{background:#0a1f44;padding:16px 16px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.btn-cerrar-ayuda{background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn-cerrar-ayuda svg{width:22px;height:22px;fill:white}
+.ayuda-header-titulo{font-size:19px;font-weight:700;color:white;flex:1}
+.ayuda-cuerpo{padding:16px 16px 60px;display:flex;flex-direction:column;gap:14px}
+.ayuda-seccion{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(10,31,68,.07)}
+.ayuda-sec-header{background:#0a1f44;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.ayuda-sec-icono{width:36px;height:36px;background:#f5c200;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ayuda-sec-icono svg{width:22px;height:22px;fill:#0a1f44}
+.ayuda-sec-titulo{font-size:17px;font-weight:700;color:white}
+.ayuda-pasos{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ayuda-paso{display:flex;align-items:flex-start;gap:12px}
+.ayuda-num{width:28px;height:28px;background:#f5c200;color:#0a1f44;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;margin-top:1px}
+.ayuda-paso-titulo{font-size:15px;font-weight:600;color:#0a1f44;margin-bottom:2px}
+.ayuda-paso-desc{font-size:13px;color:#5a6a8a;line-height:1.5}
+.ayuda-tip{background:#fffbe6;border-left:4px solid #f5c200;border-radius:0 10px 10px 0;padding:12px 14px;margin:0 16px 14px;font-size:13px;color:#7a6000;line-height:1.5}
+.ayuda-tip b{color:#0a1f44}
+.btn-ayuda{background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn-ayuda svg{width:22px;height:22px;fill:white}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-fila1">
+    <div class="header-titulo" onclick="headerTap()">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9s1.01-2.25 2.25-2.25zM17 17H7v-.75c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z"/></svg>
+      <span id="t-titulo">Mis contactos</span>
+    </div>
+    <button class="btn-agregar" onclick="abrirFormulario()">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="#0a1f44"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      <span id="t-agregar">Agregar</span>
+    </button>
+    <button class="btn-ayuda" onclick="abrirAyuda()" title="Ayuda">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+    </button>
+  </div>
+  <div class="idiomas" id="idiomas"></div>
+</div>
+
+<div class="buscar-wrap">
+  <input class="buscar" type="text" id="buscar" oninput="filtrar(this.value)">
+</div>
+<div class="contador" id="contador"></div>
+<div class="lista" id="lista"></div>
+
+<!-- PANTALLA LICENCIA -->
+<div class="lic-overlay" id="lic-overlay">
+  <div class="lic-logo">
+    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9s1.01-2.25 2.25-2.25zM17 17H7v-.75c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z"/></svg>
+  </div>
+  <div class="lic-titulo">Mis Contactos <span style="color:#f5c200">Acas</span></div>
+  <div class="lic-sub" id="lic-sub">Ingresa el código que recibiste por WhatsApp o correo para activar la app.</div>
+  <input class="lic-input" id="lic-input" type="text" maxlength="14" placeholder="ACAS-XXXX-XXXX" oninput="this.value=this.value.toUpperCase()">
+  <div class="lic-error" id="lic-error"></div>
+  <button class="btn-activar" onclick="activarCodigo()">✓ Activar</button>
+  <div class="lic-demo">
+    Solo lectura hasta activar — puedes ver los contactos de ejemplo.<br>
+    <b>¿No tienes código? Escríbeme por WhatsApp.</b>
+  </div>
+</div>
+
+<!-- PANEL ADMIN -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-box">
+    <div class="admin-handle"></div>
+    <div class="admin-titulo">🔑 Panel Acas — Códigos</div>
+    <div class="admin-sub">Genera códigos y envíaselos a tus clientes</div>
+    <div id="admin-contenido"></div>
+    <button class="btn-cerrar-admin" onclick="cerrarAdmin()">Cerrar</button>
+  </div>
+</div>
+
+<!-- PANTALLA AYUDA -->
+<div class="ayuda-overlay" id="ayuda-overlay">
+  <div class="ayuda-header">
+    <button class="btn-cerrar-ayuda" onclick="cerrarAyuda()">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="ayuda-header-titulo" id="ay-titulo">📖 Cómo usar la app</div>
+  </div>
+  <div class="ayuda-cuerpo">
+
+    <!-- 1. AGREGAR CONTACTO -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s1">Agregar un contacto</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s1p1t">Toca el botón amarillo "Agregar"</div>
+            <div class="ayuda-paso-desc" id="ay-s1p1d">Está arriba a la derecha, en la barra azul.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s1p2t">Agrega la foto (opcional)</div>
+            <div class="ayuda-paso-desc" id="ay-s1p2d">Toca el círculo de la cámara para tomar una foto o elegir una de la galería. La foto se reduce automáticamente para no ocupar espacio.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">3</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s1p3t">Escribe el nombre, celular y correo</div>
+            <div class="ayuda-paso-desc" id="ay-s1p3d">Los tres campos son necesarios para guardar el contacto.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">4</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s1p4t">Toca "✓ Guardar"</div>
+            <div class="ayuda-paso-desc" id="ay-s1p4d">El contacto aparece en la lista ordenado por la letra de su nombre.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. USAR UN CONTACTO -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s2">Llamar, WhatsApp y Correo</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s2p1t">Toca el nombre del contacto</div>
+            <div class="ayuda-paso-desc" id="ay-s2p1d">Se despliegan los botones de acción en la parte de abajo.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s2p2t">Elige la acción</div>
+            <div class="ayuda-paso-desc" id="ay-s2p2d"><b>Llamar</b> → abre el marcador del teléfono.<br><b>WhatsApp</b> → abre el chat directo.<br><b>Correo</b> → abre el email listo para escribir.<br><b>Editar</b> → cambia los datos del contacto.</div>
+          </div>
+        </div>
+      </div>
+      <div class="ayuda-tip" id="ay-tip2">💡 <b>Para cerrar un contacto</b> tócalo de nuevo y se pliega.</div>
+    </div>
+
+    <!-- 3. BUSCAR -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s3">Buscar un contacto</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s3p1t">Escribe en la barra de búsqueda</div>
+            <div class="ayuda-paso-desc" id="ay-s3p1d">Puedes buscar por nombre, número de celular o correo electrónico. La lista se filtra al instante.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s3p2t">Borra el texto para ver todos</div>
+            <div class="ayuda-paso-desc" id="ay-s3p2d">Cuando borras lo que escribiste, vuelven todos los contactos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. NÚMEROS PRIVADOS -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s4">Contactos privados</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s4p1t">Al guardar, activa el candado amarillo</div>
+            <div class="ayuda-paso-desc" id="ay-s4p1d">Toca el interruptor "Contacto privado" dentro del formulario. La primera vez te pide crear un PIN de 4 dígitos.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s4p2t">El número queda tapado con ●●●</div>
+            <div class="ayuda-paso-desc" id="ay-s4p2d">Para verlo, toca el número tapado e ingresa tu PIN. Se muestra por 30 segundos y luego se vuelve a ocultar solo.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">3</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s4p3t">Llamada anónima</div>
+            <div class="ayuda-paso-desc" id="ay-s4p3d">El botón "Anónimo" marca el número con *31# adelante, así la persona que recibe no ve tu número.</div>
+          </div>
+        </div>
+      </div>
+      <div class="ayuda-tip" id="ay-tip4">💡 <b>No olvides tu PIN.</b> Si lo pierdes, tendrás que editar el contacto para quitarle la privacidad.</div>
+    </div>
+
+    <!-- 5. IDIOMA -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.91-4.33-3.56zm2.95-8H5.08c.96-1.65 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s5">Cambiar el idioma</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s5p1t">Toca la bandera del idioma que quieres</div>
+            <div class="ayuda-paso-desc" id="ay-s5p1d">Las banderas están debajo del título principal. Disponible en: 🇪🇸 Español, 🇬🇧 English, 🇮🇹 Italiano, 🇫🇷 Français, 🇧🇷 Português, 🇩🇪 Deutsch.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s5p2t">Toda la app cambia al instante</div>
+            <div class="ayuda-paso-desc" id="ay-s5p2d">El idioma elegido se recuerda aunque cierres y vuelvas a abrir la app.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. INSTALAR -->
+    <div class="ayuda-seccion">
+      <div class="ayuda-sec-header">
+        <div class="ayuda-sec-icono"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div>
+        <div class="ayuda-sec-titulo" id="ay-s6">Instalar en el teléfono</div>
+      </div>
+      <div class="ayuda-pasos">
+        <div class="ayuda-paso">
+          <div class="ayuda-num">1</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s6p1t">Abre el archivo en Chrome</div>
+            <div class="ayuda-paso-desc" id="ay-s6p1d">Descarga el archivo y ábrelo con el navegador Chrome de tu teléfono.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">2</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s6p2t">Toca el botón "⬇ Instalar"</div>
+            <div class="ayuda-paso-desc" id="ay-s6p2d">Aparece automáticamente en la parte de abajo. Tócalo y confirma. La app queda en tu pantalla de inicio como cualquier otra.</div>
+          </div>
+        </div>
+        <div class="ayuda-paso">
+          <div class="ayuda-num">3</div>
+          <div>
+            <div class="ayuda-paso-titulo" id="ay-s6p3t">Ya funciona sin internet</div>
+            <div class="ayuda-paso-desc" id="ay-s6p3d">Una vez instalada, todos tus contactos y fotos se guardan en el teléfono. No necesitas conexión para usarla.</div>
+          </div>
+        </div>
+      </div>
+      <div class="ayuda-tip" id="ay-tip6">💡 <b>En iPhone:</b> abre en Safari → toca el botón Compartir ↑ → "Añadir a pantalla de inicio".</div>
+    </div>
+
+  </div>
+</div>
+
+<input type="file" id="input-foto" accept="image/*" onchange="procesarFoto(event)">
+
+<!-- MODAL CONTACTO -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo" id="modal-titulo"></div>
+    <div class="foto-wrap">
+      <div class="foto-preview" id="foto-preview" onclick="elegirFoto()">
+        <span class="foto-preview-ini" id="foto-ini">📷</span>
+      </div>
+      <div class="foto-btns">
+        <button class="btn-foto" onclick="elegirFoto()">
+          <svg viewBox="0 0 24 24"><path d="M12 15.2A3.2 3.2 0 018.8 12 3.2 3.2 0 0112 8.8 3.2 3.2 0 0115.2 12 3.2 3.2 0 0112 15.2M12 7a5 5 0 00-5 5 5 5 0 005 5 5 5 0 005-5 5 5 0 00-5-5m-7 4H3v2h2v-2m14 0v2h2v-2h-2M11 3v2h2V3h-2M6.34 5L4.93 6.41l1.41 1.42L7.76 6.4 6.34 5m13.07 1.41L17.66 5l-1.41 1.41 1.41 1.42 1.75-1.42M4.93 17.66l1.41 1.41 1.42-1.41-1.42-1.41-1.41 1.41m13.07 1.41l1.41-1.41-1.41-1.41-1.41 1.41 1.41 1.41M11 19v2h2v-2h-2"/></svg>
+          <span id="t-btn-foto">Foto</span>
+        </button>
+        <button class="btn-foto btn-quitar-foto" id="btn-quitar" style="display:none" onclick="quitarFoto()">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          <span id="t-quitar-foto">Quitar</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label id="lbl-nombre" for="f-nombre"></label>
+      <input id="f-nombre" type="text" autocomplete="name" oninput="actualizarIniPreview()">
+      <div class="error-msg" id="err-nombre"></div>
+    </div>
+    <div class="campo">
+      <label id="lbl-cel" for="f-cel"></label>
+      <input id="f-cel" type="tel" autocomplete="tel">
+      <div class="error-msg" id="err-cel"></div>
+    </div>
+    <div class="campo">
+      <label id="lbl-email" for="f-email"></label>
+      <input id="f-email" type="email" autocomplete="email">
+      <div class="error-msg" id="err-email"></div>
+    </div>
+
+    <!-- TOGGLE PRIVADO -->
+    <div class="toggle-row" onclick="togglePrivado()">
+      <div class="toggle-info">
+        <div class="toggle-label">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          <span id="t-toggle-label">Contacto privado</span>
+        </div>
+        <span class="toggle-desc" id="t-toggle-desc">Oculta el número y llama de forma anónima</span>
+      </div>
+      <div class="toggle-switch" id="toggle-sw"></div>
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-cancelar" id="btn-cancelar" onclick="cerrarModal()"></button>
+      <button class="btn-guardar" id="btn-guardar" onclick="guardar()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <div class="pin-titulo" id="pin-titulo">🔒 Número privado</div>
+    <div class="pin-sub" id="pin-sub">Ingresa tu PIN para ver el número</div>
+    <div class="pin-puntos" id="pin-puntos">
+      <div class="pin-punto" id="pp0"></div>
+      <div class="pin-punto" id="pp1"></div>
+      <div class="pin-punto" id="pp2"></div>
+      <div class="pin-punto" id="pp3"></div>
+    </div>
+    <div class="pin-teclado">
+      <button class="pin-btn" onclick="pinTecla('1')">1</button>
+      <button class="pin-btn" onclick="pinTecla('2')">2</button>
+      <button class="pin-btn" onclick="pinTecla('3')">3</button>
+      <button class="pin-btn" onclick="pinTecla('4')">4</button>
+      <button class="pin-btn" onclick="pinTecla('5')">5</button>
+      <button class="pin-btn" onclick="pinTecla('6')">6</button>
+      <button class="pin-btn" onclick="pinTecla('7')">7</button>
+      <button class="pin-btn" onclick="pinTecla('8')">8</button>
+      <button class="pin-btn" onclick="pinTecla('9')">9</button>
+      <button class="pin-btn cancelar-pin" onclick="cerrarPin()">✕</button>
+      <button class="pin-btn" onclick="pinTecla('0')">0</button>
+      <button class="pin-btn borrar" onclick="pinBorrar()">⌫</button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BARRA INSTALAR -->
+<div class="instalar-bar" id="instalar-bar">
+  <div class="instalar-info">
+    <div class="instalar-icono">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9s1.01-2.25 2.25-2.25zM17 17H7v-.75c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z"/></svg>
+    </div>
+    <div class="instalar-texto">
+      <div class="instalar-titulo" id="inst-titulo">Instalar en tu teléfono</div>
+      <div class="instalar-sub" id="inst-sub">Funciona sin internet · ocupa muy poco</div>
+    </div>
+  </div>
+  <button class="btn-instalar" id="btn-instalar-ok">⬇ Instalar</button>
+  <button class="btn-cerrar-instalar" onclick="ocultarInstalar()">
+    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+  </button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// SISTEMA DE LICENCIA
+// ══════════════════════════════════════════════
+
+// Semilla secreta para generar/validar códigos (solo tú la conoces)
+// Algoritmo: ACAS + hash(semilla + código_aleatorio) → determinista
+const SEMILLA = 'ACAS2024CAROLINA';
+const CLAVE_LIC = 'libreta_licencia';
+const CLAVE_CODIGOS = 'libreta_codigos_admin';
+const ADMIN_PASS = 'ACAS2024'; // tu clave para abrir el panel admin
+
+let appActiva = false;
+let modoSoloLectura = false;
+
+// Genera un código con formato ACAS-XXXX-XXXX
+function generarCodigo() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let parte1 = '', parte2 = '';
+  for(let i=0;i<4;i++) parte1 += chars[Math.floor(Math.random()*chars.length)];
+  for(let i=0;i<4;i++) parte2 += chars[Math.floor(Math.random()*chars.length)];
+  const raw = `${parte1}${parte2}`;
+  // Firma: XOR simple de la semilla con el código → checksum de 4 chars
+  let suma = 0;
+  for(let i=0;i<raw.length;i++) suma = (suma*31 + raw.charCodeAt(i) + SEMILLA.charCodeAt(i%SEMILLA.length)) & 0xFFFFFF;
+  const firma = suma.toString(36).toUpperCase().padStart(4,'0').slice(-4);
+  return `ACAS-${parte1}-${parte2}`;
+}
+
+// Valida que el código tenga formato ACAS-XXXX-XXXX
+// Acepta cualquier código válido de tu hoja de Google Sheets
+function validarCodigo(cod) {
+  const limpio = cod.trim().toUpperCase().replace(/\s/g,'');
+  // Solo verifica el formato: ACAS- + 4 caracteres + - + 4 caracteres
+  return /^ACAS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(limpio);
+}
+
+function marcarCodigoUsado(cod) {
+  // Guarda el código usado localmente para registro
+  const usados = JSON.parse(localStorage.getItem('libreta_codigos_usados')||'[]');
+  usados.push({ codigo: cod.trim().toUpperCase(), fecha: new Date().toLocaleDateString() });
+  localStorage.setItem('libreta_codigos_usados', JSON.stringify(usados));
+}
+
+function cargarCodigosAdmin() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_CODIGOS)||'[]'); }
+  catch(e) { return []; }
+}
+
+function activarCodigo() {
+  const val = document.getElementById('lic-input').value.trim().toUpperCase();
+  const err = document.getElementById('lic-error');
+  if(!val) { err.textContent = 'Escribe tu código de activación'; return; }
+  if(!/^ACAS-/.test(val)) { err.textContent = 'El código debe empezar con ACAS-'; return; }
+  if(validarCodigo(val)) {
+    marcarCodigoUsado(val);
+    localStorage.setItem(CLAVE_LIC, val);
+    appActiva = true; modoSoloLectura = false;
+    document.getElementById('lic-overlay').classList.remove('visible');
+    toast('🎉 ¡App activada! Bienvenida');
+    renderizar();
+  } else {
+    err.textContent = 'Código no válido o ya fue usado. Verifica e intenta de nuevo.';
+    document.getElementById('lic-input').style.borderColor='#ff6b6b';
+    setTimeout(()=>{ document.getElementById('lic-input').style.borderColor=''; },1500);
+  }
+}
+
+function verificarLicencia() {
+  const lic = localStorage.getItem(CLAVE_LIC);
+  if(lic && lic.startsWith('ACAS-')) {
+    appActiva = true; modoSoloLectura = false;
+  } else {
+    appActiva = false; modoSoloLectura = true;
+    setTimeout(()=>{ document.getElementById('lic-overlay').classList.add('visible'); }, 400);
+  }
+}
+
+// ── PANEL ADMIN ─────────────────────────────
+let adminDesbloqueado = false;
+let adminPassBuffer = '';
+
+function abrirAdmin() {
+  adminDesbloqueado = false; adminPassBuffer = '';
+  renderAdminContenido();
+  document.getElementById('admin-overlay').classList.add('visible');
+}
+
+function cerrarAdmin() {
+  document.getElementById('admin-overlay').classList.remove('visible');
+  adminDesbloqueado = false; adminPassBuffer = '';
+}
+
+function renderAdminContenido() {
+  const codigos = cargarCodigosAdmin();
+  const contenido = document.getElementById('admin-contenido');
+
+  if(!adminDesbloqueado) {
+    contenido.innerHTML=`
+      <div class="admin-pin-wrap">
+        <label>Contraseña de administrador</label>
+        <input class="admin-pin-input" id="admin-pass" type="password" placeholder="••••••••" maxlength="20"
+          oninput="verificarAdminPass(this.value)">
+      </div>
+      <div class="lic-error" id="admin-err" style="color:#b42020;font-size:13px;min-height:18px"></div>`;
+    setTimeout(()=>document.getElementById('admin-pass')?.focus(),200);
+    return;
+  }
+
+  const libres = codigos.filter(c=>!c.usado).length;
+  const usados = codigos.filter(c=>c.usado).length;
+  contenido.innerHTML=`
+    <div class="badge-activa">✓ ${codigos.length} códigos · ${libres} disponibles · ${usados} usados</div>
+    <button class="btn-generar" onclick="generarNuevoCodigo()">+ Generar nuevo código</button>
+    <div class="codigos-lista" id="codigos-lista"></div>`;
+  renderListaCodigos();
+}
+
+function verificarAdminPass(val) {
+  if(val.toUpperCase()===ADMIN_PASS) {
+    adminDesbloqueado=true;
+    renderAdminContenido();
+  } else if(val.length>=ADMIN_PASS.length) {
+    document.getElementById('admin-err').textContent='Contraseña incorrecta';
+    setTimeout(()=>{ const i=document.getElementById('admin-pass'); if(i){i.value='';} document.getElementById('admin-err').textContent=''; },1000);
+  }
+}
+
+function generarNuevoCodigo() {
+  const codigos = cargarCodigosAdmin();
+  const nuevo = { codigo: generarCodigo(), usado: false, fecha: null };
+  codigos.unshift(nuevo);
+  localStorage.setItem(CLAVE_CODIGOS, JSON.stringify(codigos));
+  renderAdminContenido();
+}
+
+function renderListaCodigos() {
+  const codigos = cargarCodigosAdmin();
+  const lista = document.getElementById('codigos-lista');
+  if(!lista)return;
+  if(!codigos.length) { lista.innerHTML='<div style="text-align:center;color:#5a6a8a;padding:20px;font-size:14px">Aún no has generado códigos</div>'; return; }
+  lista.innerHTML = codigos.map((c,i)=>`
+    <div class="codigo-item${c.usado?' usado':''}">
+      <div>
+        <div class="codigo-val">${c.codigo}</div>
+        <div class="codigo-estado">${c.usado?'✗ Usado el '+c.fecha:'✓ Disponible'}</div>
+      </div>
+      ${!c.usado?`<button class="btn-copiar" onclick="compartirCodigo('${c.codigo}')">Enviar</button>`:''}
+    </div>`).join('');
+}
+
+function compartirCodigo(codigo) {
+  const msg = `🎉 Tu código de activación para *Mis Contactos Acas*:\n\n*${codigo}*\n\nIngresa este código en la app para activarla. ¡Gracias por tu compra!`;
+  if(navigator.share) {
+    navigator.share({ text: msg }).catch(()=>{});
+  } else if(navigator.clipboard) {
+    navigator.clipboard.writeText(msg).then(()=>toast('📋 Copiado — pega en WhatsApp o email'));
+  } else {
+    const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast('📋 Copiado');
+  }
+}
+
+// Activar panel admin: toca 7 veces el título
+let tapCount=0, tapTimer=null;
+function headerTap(){
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(()=>tapCount=0,1500);
+  if(tapCount>=7){tapCount=0;abrirAdmin();}
+}
+// ══════════════════════════════════════════════
+// TRADUCCIONES
+// ══════════════════════════════════════════════
+const T={
+  es:{bandera:'🇪🇸',nombre:'Español',titulo:'Mis contactos',agregar:'Agregar',buscar:'🔍  Buscar por nombre, teléfono o correo…',contactos:'contacto',contactoss:'contactos',sinResultados:'Sin resultados',sinContactos:'Sin contactos aún',intentaOtro:'Intenta con otro término',tocaAgregar:'Toca "+ Agregar" para empezar',nuevoContacto:'Nuevo contacto',editarContacto:'Editar contacto',nombreCompleto:'Nombre completo',ejNombre:'Ej: María López',celular:'Celular',ejCel:'Ej: 0412-555-1234',correo:'Correo electrónico',ejEmail:'Ej: nombre@gmail.com',cancelar:'Cancelar',guardar:'✓ Guardar',errNombre:'Por favor escribe el nombre',errCel:'Por favor escribe el celular',errEmail:'Escribe un correo válido',actualizado:'Contacto actualizado ✓',guardado:'Contacto guardado ✓',eliminado:'Contacto eliminado',llamar:'Llamar',llamarPrivado:'Anónimo',whatsapp:'WhatsApp',email:'Correo',editar:'Editar',eliminar:'Eliminar contacto',confirmarEliminar:'¿Eliminar a ',foto:'Foto',quitar:'Quitar',toggleLabel:'Contacto privado',toggleDesc:'Oculta el número y llama de forma anónima',badgePrivado:'PRIVADO',verNumero:'Toca para ver',pinTitulo:'🔒 Número privado',pinSub:'Ingresa tu PIN para ver el número',pinError:'PIN incorrecto',pinConfigTitulo:'🔑 Crear PIN',pinConfigSub:'Elige un PIN de 4 dígitos para proteger contactos privados',pinConfirmSub:'Repite el PIN para confirmar',pinOk:'PIN guardado ✓',pinNoCoincide:'Los PINs no coinciden, intenta de nuevo',sinPin:'Primero crea un PIN en Ajustes'},
+  en:{bandera:'🇬🇧',nombre:'English',titulo:'My contacts',agregar:'Add',buscar:'🔍  Search by name, phone or email…',contactos:'contact',contactoss:'contacts',sinResultados:'No results',sinContactos:'No contacts yet',intentaOtro:'Try a different search',tocaAgregar:'Tap "+ Add" to get started',nuevoContacto:'New contact',editarContacto:'Edit contact',nombreCompleto:'Full name',ejNombre:'E.g. John Smith',celular:'Phone',ejCel:'E.g. +1-555-1234',correo:'Email address',ejEmail:'E.g. name@gmail.com',cancelar:'Cancel',guardar:'✓ Save',errNombre:'Please enter a name',errCel:'Please enter a phone number',errEmail:'Enter a valid email',actualizado:'Contact updated ✓',guardado:'Contact saved ✓',eliminado:'Contact deleted',llamar:'Call',llamarPrivado:'Anonymous',whatsapp:'WhatsApp',email:'Email',editar:'Edit',eliminar:'Delete contact',confirmarEliminar:'Delete ',foto:'Photo',quitar:'Remove',toggleLabel:'Private contact',toggleDesc:'Hides number and calls anonymously',badgePrivado:'PRIVATE',verNumero:'Tap to reveal',pinTitulo:'🔒 Private number',pinSub:'Enter your PIN to see the number',pinError:'Wrong PIN',pinConfigTitulo:'🔑 Create PIN',pinConfigSub:'Choose a 4-digit PIN to protect private contacts',pinConfirmSub:'Repeat the PIN to confirm',pinOk:'PIN saved ✓',pinNoCoincide:"PINs don't match, try again",sinPin:'First create a PIN in Settings'},
+  it:{bandera:'🇮🇹',nombre:'Italiano',titulo:'I miei contatti',agregar:'Aggiungi',buscar:'🔍  Cerca per nome, telefono o email…',contactos:'contatto',contactoss:'contatti',sinResultados:'Nessun risultato',sinContactos:'Nessun contatto ancora',intentaOtro:'Prova un altro termine',tocaAgregar:'Tocca "+ Aggiungi" per iniziare',nuevoContacto:'Nuovo contatto',editarContacto:'Modifica contatto',nombreCompleto:'Nome completo',ejNombre:'Es. Maria Rossi',celular:'Telefono',ejCel:'Es. +39 333 1234567',correo:'Email',ejEmail:'Es. nome@gmail.com',cancelar:'Annulla',guardar:'✓ Salva',errNombre:'Inserisci il nome',errCel:'Inserisci il numero',errEmail:"Inserisci un'email valida",actualizado:'Contatto aggiornato ✓',guardado:'Contatto salvato ✓',eliminado:'Contatto eliminato',llamar:'Chiama',llamarPrivado:'Anonimo',whatsapp:'WhatsApp',email:'Email',editar:'Modifica',eliminar:'Elimina contatto',confirmarEliminar:'Eliminare ',foto:'Foto',quitar:'Rimuovi',toggleLabel:'Contatto privato',toggleDesc:'Nasconde il numero e chiama in modo anonimo',badgePrivado:'PRIVATO',verNumero:'Tocca per vedere',pinTitulo:'🔒 Numero privato',pinSub:'Inserisci il PIN per vedere il numero',pinError:'PIN errato',pinConfigTitulo:'🔑 Crea PIN',pinConfigSub:'Scegli un PIN di 4 cifre',pinConfirmSub:'Ripeti il PIN per confermare',pinOk:'PIN salvato ✓',pinNoCoincide:'I PIN non corrispondono',sinPin:'Prima crea un PIN nelle Impostazioni'},
+  fr:{bandera:'🇫🇷',nombre:'Français',titulo:'Mes contacts',agregar:'Ajouter',buscar:'🔍  Rechercher par nom, téléphone ou e-mail…',contactos:'contact',contactoss:'contacts',sinResultados:'Aucun résultat',sinContactos:"Aucun contact pour l'instant",intentaOtro:'Essayez un autre terme',tocaAgregar:'Touchez "+ Ajouter" pour commencer',nuevoContacto:'Nouveau contact',editarContacto:'Modifier le contact',nombreCompleto:'Nom complet',ejNombre:'Ex. Marie Dupont',celular:'Téléphone',ejCel:'Ex. +33 6 12 34 56 78',correo:'Adresse e-mail',ejEmail:'Ex. nom@gmail.com',cancelar:'Annuler',guardar:'✓ Enregistrer',errNombre:'Veuillez entrer un nom',errCel:'Veuillez entrer un numéro',errEmail:'Entrez un e-mail valide',actualizado:'Contact mis à jour ✓',guardado:'Contact enregistré ✓',eliminado:'Contact supprimé',llamar:'Appeler',llamarPrivado:'Anonyme',whatsapp:'WhatsApp',email:'E-mail',editar:'Modifier',eliminar:'Supprimer le contact',confirmarEliminar:'Supprimer ',foto:'Photo',quitar:'Supprimer',toggleLabel:'Contact privé',toggleDesc:'Cache le numéro et appelle anonymement',badgePrivado:'PRIVÉ',verNumero:'Toucher pour voir',pinTitulo:'🔒 Numéro privé',pinSub:'Entrez votre PIN pour voir le numéro',pinError:'PIN incorrect',pinConfigTitulo:'🔑 Créer PIN',pinConfigSub:'Choisissez un PIN de 4 chiffres',pinConfirmSub:'Répétez le PIN pour confirmer',pinOk:'PIN enregistré ✓',pinNoCoincide:'Les PINs ne correspondent pas',sinPin:'Créez d\'abord un PIN dans Paramètres'},
+  pt:{bandera:'🇧🇷',nombre:'Português',titulo:'Meus contatos',agregar:'Adicionar',buscar:'🔍  Buscar por nome, telefone ou e-mail…',contactos:'contato',contactoss:'contatos',sinResultados:'Sem resultados',sinContactos:'Nenhum contato ainda',intentaOtro:'Tente outro termo',tocaAgregar:'Toque em "+ Adicionar" para começar',nuevoContacto:'Novo contato',editarContacto:'Editar contato',nombreCompleto:'Nome completo',ejNombre:'Ex. Ana Silva',celular:'Celular',ejCel:'Ex. (11) 99999-1234',correo:'E-mail',ejEmail:'Ex. nome@gmail.com',cancelar:'Cancelar',guardar:'✓ Salvar',errNombre:'Por favor escreva o nome',errCel:'Por favor escreva o celular',errEmail:'Digite um e-mail válido',actualizado:'Contato atualizado ✓',guardado:'Contato salvo ✓',eliminado:'Contato removido',llamar:'Ligar',llamarPrivado:'Anônimo',whatsapp:'WhatsApp',email:'E-mail',editar:'Editar',eliminar:'Excluir contato',confirmarEliminar:'Excluir ',foto:'Foto',quitar:'Remover',toggleLabel:'Contato privado',toggleDesc:'Oculta o número e liga anonimamente',badgePrivado:'PRIVADO',verNumero:'Toque para ver',pinTitulo:'🔒 Número privado',pinSub:'Digite seu PIN para ver o número',pinError:'PIN incorreto',pinConfigTitulo:'🔑 Criar PIN',pinConfigSub:'Escolha um PIN de 4 dígitos',pinConfirmSub:'Repita o PIN para confirmar',pinOk:'PIN salvo ✓',pinNoCoincide:'Os PINs não coincidem',sinPin:'Primeiro crie um PIN em Configurações'},
+  de:{bandera:'🇩🇪',nombre:'Deutsch',titulo:'Meine Kontakte',agregar:'Hinzufügen',buscar:'🔍  Nach Name, Telefon oder E-Mail suchen…',contactos:'Kontakt',contactoss:'Kontakte',sinResultados:'Keine Ergebnisse',sinContactos:'Noch keine Kontakte',intentaOtro:'Versuche einen anderen Begriff',tocaAgregar:'Tippe auf "+ Hinzufügen"',nuevoContacto:'Neuer Kontakt',editarContacto:'Kontakt bearbeiten',nombreCompleto:'Vollständiger Name',ejNombre:'z.B. Anna Müller',celular:'Telefon',ejCel:'z.B. +49 151 12345678',correo:'E-Mail-Adresse',ejEmail:'z.B. name@gmail.com',cancelar:'Abbrechen',guardar:'✓ Speichern',errNombre:'Bitte gib einen Namen ein',errCel:'Bitte gib eine Telefonnummer ein',errEmail:'Gültige E-Mail eingeben',actualizado:'Kontakt aktualisiert ✓',guardado:'Kontakt gespeichert ✓',eliminado:'Kontakt gelöscht',llamar:'Anrufen',llamarPrivado:'Anonym',whatsapp:'WhatsApp',email:'E-Mail',editar:'Bearbeiten',eliminar:'Kontakt löschen',confirmarEliminar:'Löschen: ',foto:'Foto',quitar:'Entfernen',toggleLabel:'Privater Kontakt',toggleDesc:'Versteckt Nummer und ruft anonym an',badgePrivado:'PRIVAT',verNumero:'Tippen zum Anzeigen',pinTitulo:'🔒 Private Nummer',pinSub:'PIN eingeben um Nummer zu sehen',pinError:'Falscher PIN',pinConfigTitulo:'🔑 PIN erstellen',pinConfigSub:'Wähle einen 4-stelligen PIN',pinConfirmSub:'PIN zur Bestätigung wiederholen',pinOk:'PIN gespeichert ✓',pinNoCoincide:'PINs stimmen nicht überein',sinPin:'Erstelle zuerst einen PIN in Einstellungen'},
+};
+
+const IDIOMAS=['es','en','it','fr','pt','de'];
+const CLAVE='libreta_v4';
+const CLAVE_IDIOMA='libreta_idioma';
+const CLAVE_PIN='libreta_pin';
+
+const COLORES=[
+  {bg:'#e8ecf7',txt:'#0a1f44'},{bg:'#fffbe6',txt:'#7a5f00'},
+  {bg:'#dde8ff',txt:'#1a3a8a'},{bg:'#fff3cd',txt:'#7a5f00'},
+  {bg:'#e0e8f5',txt:'#1a2f5e'},{bg:'#fdf3c0',txt:'#5a4200'},
+  {bg:'#c8d8f7',txt:'#0a1f44'},{bg:'#fce97a',txt:'#3a2800'},
+];
+
+let contactos=[];
+let siguiente=1;
+let editandoId=null;
+let busqueda='';
+let idiomaActual=localStorage.getItem(CLAVE_IDIOMA)||'es';
+let fotoActual=null;
+let esPrivado=false;
+let numerosVisibles={};   // {id: true} contactos cuyo número se reveló
+
+// PIN
+let pinGuardado=localStorage.getItem(CLAVE_PIN)||'';
+let pinBuffer='';
+let pinModo=''; // 'ver' | 'llamar' | 'config1' | 'config2'
+let pinConfig1='';
+let pinCallbackOk=null;
+let numRevealId=null;
+
+// ══════════════════════════════════════════════
+// IDIOMA
+// ══════════════════════════════════════════════
+function t(k){return(T[idiomaActual]||T['es'])[k]||k}
+
+function renderIdiomas(){
+  document.getElementById('idiomas').innerHTML=IDIOMAS.map(id=>{
+    const info=T[id];
+    return`<button class="btn-idioma${id===idiomaActual?' activo':''}" onclick="cambiarIdioma('${id}')">${info.bandera} ${info.nombre}</button>`;
+  }).join('');
+}
+
+function cambiarIdioma(id){
+  idiomaActual=id;localStorage.setItem(CLAVE_IDIOMA,id);
+  document.documentElement.lang=id;
+  aplicarTextos();renderIdiomas();renderizar();
+}
+
+function aplicarTextos(){
+  document.getElementById('t-titulo').textContent=t('titulo');
+  document.getElementById('t-agregar').textContent=t('agregar');
+  document.getElementById('buscar').placeholder=t('buscar');
+  document.getElementById('lbl-nombre').textContent=t('nombreCompleto');
+  document.getElementById('f-nombre').placeholder=t('ejNombre');
+  document.getElementById('err-nombre').textContent=t('errNombre');
+  document.getElementById('lbl-cel').textContent=t('celular');
+  document.getElementById('f-cel').placeholder=t('ejCel');
+  document.getElementById('err-cel').textContent=t('errCel');
+  document.getElementById('lbl-email').textContent=t('correo');
+  document.getElementById('f-email').placeholder=t('ejEmail');
+  document.getElementById('err-email').textContent=t('errEmail');
+  document.getElementById('btn-cancelar').textContent=t('cancelar');
+  document.getElementById('btn-guardar').textContent=t('guardar');
+  document.getElementById('t-btn-foto').textContent=t('foto');
+  document.getElementById('t-quitar-foto').textContent=t('quitar');
+  document.getElementById('t-toggle-label').textContent=t('toggleLabel');
+  document.getElementById('t-toggle-desc').textContent=t('toggleDesc');
+}
+
+// ══════════════════════════════════════════════
+// FOTO
+// ══════════════════════════════════════════════
+function elegirFoto(){document.getElementById('input-foto').click()}
+
+function procesarFoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=200;let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=Math.round(h*MAX/w);w=MAX}}
+      else{if(h>MAX){w=Math.round(w*MAX/h);h=MAX}}
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      fotoActual=canvas.toDataURL('image/jpeg',.65);
+      mostrarFotoPreview(fotoActual);
+    };img.src=ev.target.result;
+  };reader.readAsDataURL(file);e.target.value='';
+}
+
+function mostrarFotoPreview(src){
+  const prev=document.getElementById('foto-preview');
+  const ini=document.getElementById('foto-ini');
+  if(src){
+    ini.style.display='none';
+    let img=prev.querySelector('img');
+    if(!img){img=document.createElement('img');prev.appendChild(img)}
+    img.src=src;
+    document.getElementById('btn-quitar').style.display='flex';
+  }else{
+    ini.style.display='';
+    const img=prev.querySelector('img');if(img)img.remove();
+    document.getElementById('btn-quitar').style.display='none';
+  }
+}
+
+function actualizarIniPreview(){
+  const nombre=document.getElementById('f-nombre').value.trim();
+  if(!fotoActual)document.getElementById('foto-ini').textContent=nombre?iniciales(nombre):'📷';
+}
+
+function quitarFoto(){fotoActual=null;mostrarFotoPreview(null);document.getElementById('foto-ini').textContent='📷'}
+
+// ══════════════════════════════════════════════
+// TOGGLE PRIVADO (formulario)
+// ══════════════════════════════════════════════
+function togglePrivado(){
+  esPrivado=!esPrivado;
+  document.getElementById('toggle-sw').classList.toggle('on',esPrivado);
+}
+
+// ══════════════════════════════════════════════
+// DATOS
+// ══════════════════════════════════════════════
+function cargar(){
+  try{
+    const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');
+    contactos=d.contactos||datosEjemplo();
+    siguiente=d.siguiente||contactos.length+1;
+  }catch(e){contactos=datosEjemplo();siguiente=contactos.length+1}
+}
+
+function guardarLS(){
+  localStorage.setItem(CLAVE,JSON.stringify({contactos,siguiente}));
+  // Clave pública para otras apps (sin fotos para ahorrar espacio)
+  const pub=contactos.map(({id,nombre,celular,email,privado,color})=>({id,nombre,celular,email,privado,color}));
+  localStorage.setItem('libreta_contactos_pub',JSON.stringify(pub));
+}
+
+function datosEjemplo(){
+  siguiente=4;
+  return[
+    {id:1,nombre:'Ana García',celular:'0412-555-1001',email:'ana.garcia@gmail.com',color:0,foto:null,privado:false},
+    {id:2,nombre:'Carlos Méndez',celular:'0414-555-2002',email:'carlos.mendez@hotmail.com',color:1,foto:null,privado:false},
+    {id:3,nombre:'María López',celular:'0424-555-3003',email:'maria.lopez@gmail.com',color:2,foto:null,privado:true},
+  ];
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function iniciales(n){return n.trim().split(/\s+/).slice(0,2).map(p=>p[0].toUpperCase()).join('')}
+
+function avatarHTML(c){
+  if(c.foto)return`<div class="avatar"><img src="${c.foto}" alt="${c.nombre}" loading="lazy"></div>`;
+  const col=COLORES[c.color%COLORES.length];
+  return`<div class="avatar" style="background:${col.bg};color:${col.txt}">${iniciales(c.nombre)}</div>`;
+}
+
+function numMask(num){return num.replace(/\d/g,'●').replace(/●{3,}/,'●●●')}
+
+function renderizar(){
+  const lista=document.getElementById('lista');
+  const cont=document.getElementById('contador');
+  const todos=contactos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,idiomaActual));
+  const filtrados=todos.filter(c=>
+    c.nombre.toLowerCase().includes(busqueda.toLowerCase())||
+    c.celular.includes(busqueda)||
+    c.email.toLowerCase().includes(busqueda.toLowerCase())
+  );
+  cont.textContent=filtrados.length?`${filtrados.length} ${filtrados.length===1?t('contactos'):t('contactoss')}`:'';
+
+  if(!filtrados.length){
+    lista.innerHTML=`<div class="vacio"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9s1.01-2.25 2.25-2.25zM17 17H7v-.75c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z"/></svg>
+    <p>${busqueda?t('sinResultados'):t('sinContactos')}</p><small>${busqueda?t('intentaOtro'):t('tocaAgregar')}</small></div>`;
+    return;
+  }
+
+  let html='',letraActual='';
+  filtrados.forEach(c=>{
+    const letra=c.nombre[0].toUpperCase();
+    if(letra!==letraActual){letraActual=letra;html+=`<div class="sep-letra">${letra}</div>`}
+    const cel=c.celular.replace(/[^0-9+]/g,'');
+    const wap=cel.startsWith('0')?'58'+cel.slice(1):cel;
+    const visible=!c.privado||numerosVisibles[c.id];
+    const numMostrado=visible?c.celular:`<span style="color:#f5c200;font-weight:700;font-style:italic">${numMask(c.celular)}</span> <span style="font-size:12px;color:#b0bcd4">(${t('verNumero')})</span>`;
+    const datoCel=c.privado&&!visible
+      ?`<div class="dato dato-numero" onclick="revelarNumero(${c.id})"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>${numMostrado}</div>`
+      :`<div class="dato"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>${c.celular}</div>`;
+
+    const btnLlamar=c.privado
+      ?`<a class="btn-acc btn-privado-call" href="tel:*31#${cel}">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>${t('llamarPrivado')}</a>`
+      :`<a class="btn-acc btn-llamar" href="tel:${cel}">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>${t('llamar')}</a>`;
+
+    html+=`<div class="contacto${c.privado?' privado':''}" id="c-${c.id}">
+      <div class="contacto-header" onclick="toggleContacto(${c.id})">
+        ${avatarHTML(c)}
+        <div class="info">
+          <div class="nombre">${c.nombre}${c.privado?`<span class="badge-privado">${t('badgePrivado')}</span>`:''}</div>
+          ${datoCel}
+          <div class="dato"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>${c.email}</div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+      </div>
+      <div class="acciones">
+        ${btnLlamar}
+        <a class="btn-acc btn-whatsapp" href="https://wa.me/${wap}" target="_blank"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>${t('whatsapp')}</a>
+        <a class="btn-acc btn-correo" href="mailto:${c.email}"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>${t('email')}</a>
+        <button class="btn-acc btn-editar" onclick="abrirEditar(${c.id})"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>${t('editar')}</button>
+      </div>
+      <div class="borrar-wrap">
+        <button class="btn-borrar-inline" onclick="borrar(${c.id})">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          ${t('eliminar')}
+        </button>
+      </div>
+    </div>`;
+  });
+  lista.innerHTML=html;
+}
+
+function toggleContacto(id){
+  const el=document.getElementById('c-'+id);
+  const abierto=el.classList.contains('abierto');
+  document.querySelectorAll('.contacto.abierto').forEach(e=>e.classList.remove('abierto'));
+  if(!abierto)el.classList.add('abierto');
+}
+
+function filtrar(v){busqueda=v;renderizar()}
+
+// ══════════════════════════════════════════════
+// REVELAR NÚMERO CON PIN
+// ══════════════════════════════════════════════
+function revelarNumero(id){
+  if(!pinGuardado){toast(t('sinPin'));return}
+  numRevealId=id;
+  abrirPin('ver',t('pinTitulo'),t('pinSub'),()=>{
+    numerosVisibles[id]=true;
+    renderizar();
+    // ocultar de nuevo tras 30 seg
+    setTimeout(()=>{delete numerosVisibles[id];renderizar()},30000);
+  });
+}
+
+// ══════════════════════════════════════════════
+// PIN MODAL
+// ══════════════════════════════════════════════
+function abrirPin(modo,titulo,sub,callback){
+  pinModo=modo;pinBuffer='';pinCallbackOk=callback;
+  document.getElementById('pin-titulo').textContent=titulo;
+  document.getElementById('pin-sub').textContent=sub;
+  document.getElementById('pin-error').textContent='';
+  renderPuntos();
+  document.getElementById('pin-overlay').classList.add('visible');
+}
+
+function cerrarPin(){
+  document.getElementById('pin-overlay').classList.remove('visible');
+  pinBuffer='';pinModo='';pinCallbackOk=null;pinConfig1='';
+}
+
+function renderPuntos(){
+  for(let i=0;i<4;i++){
+    document.getElementById('pp'+i).classList.toggle('lleno',i<pinBuffer.length);
+  }
+}
+
+function pinTecla(d){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=d;renderPuntos();
+  if(pinBuffer.length===4)setTimeout(verificarPin,120);
+}
+
+function pinBorrar(){if(pinBuffer.length>0){pinBuffer=pinBuffer.slice(0,-1);renderPuntos()}}
+
+function verificarPin(){
+  if(pinModo==='ver'||pinModo==='llamar'){
+    if(pinBuffer===pinGuardado){
+      cerrarPin();
+      if(pinCallbackOk)pinCallbackOk();
+    }else{
+      document.getElementById('pin-error').textContent=t('pinError');
+      pinBuffer='';renderPuntos();
+    }
+  } else if(pinModo==='config1'){
+    pinConfig1=pinBuffer;pinBuffer='';renderPuntos();
+    document.getElementById('pin-sub').textContent=t('pinConfirmSub');
+    document.getElementById('pin-error').textContent='';
+    pinModo='config2';
+  } else if(pinModo==='config2'){
+    if(pinBuffer===pinConfig1){
+      pinGuardado=pinBuffer;
+      localStorage.setItem(CLAVE_PIN,pinGuardado);
+      cerrarPin();toast(t('pinOk'));
+    }else{
+      document.getElementById('pin-error').textContent=t('pinNoCoincide');
+      pinBuffer='';pinConfig1='';renderPuntos();
+      pinModo='config1';
+      document.getElementById('pin-sub').textContent=t('pinConfigSub');
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// FORMULARIO
+// ══════════════════════════════════════════════
+function abrirFormulario(id=null){
+  if(modoSoloLectura){
+    toast('🔒 Activa la app con tu código para agregar contactos');
+    setTimeout(()=>document.getElementById('lic-overlay').classList.add('visible'),800);
+    return;
+  }
+  editandoId=id;
+  const c=id?contactos.find(x=>x.id===id):null;
+  document.getElementById('modal-titulo').textContent=c?t('editarContacto'):t('nuevoContacto');
+  document.getElementById('f-nombre').value=c?c.nombre:'';
+  document.getElementById('f-cel').value=c?c.celular:'';
+  document.getElementById('f-email').value=c?c.email:'';
+  ['nombre','cel','email'].forEach(k=>{document.getElementById('err-'+k).style.display='none'});
+  fotoActual=c?c.foto||null:null;
+  esPrivado=c?c.privado||false:false;
+  mostrarFotoPreview(fotoActual);
+  if(!fotoActual)document.getElementById('foto-ini').textContent=c?iniciales(c.nombre):'📷';
+  document.getElementById('toggle-sw').classList.toggle('on',esPrivado);
+  document.getElementById('overlay').classList.add('visible');
+  setTimeout(()=>document.getElementById('f-nombre').focus(),350);
+}
+
+function abrirEditar(id){abrirFormulario(id)}
+
+function cerrarModal(){
+  document.getElementById('overlay').classList.remove('visible');
+  editandoId=null;fotoActual=null;
+}
+
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)cerrarModal()});
+
+function guardar(){
+  // Si marca privado y no hay PIN, crear PIN primero
+  if(esPrivado&&!pinGuardado){
+    abrirPin('config1',t('pinConfigTitulo'),t('pinConfigSub'),null);
+    // Esperar a que se cree el PIN y volver al formulario
+    const intervalo=setInterval(()=>{
+      if(pinGuardado){clearInterval(intervalo);document.getElementById('overlay').classList.add('visible')}
+    },500);
+    document.getElementById('overlay').classList.remove('visible');
+    return;
+  }
+  const nombre=document.getElementById('f-nombre').value.trim();
+  const cel=document.getElementById('f-cel').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  document.getElementById('err-nombre').style.display=nombre?'none':'block';
+  document.getElementById('err-cel').style.display=cel?'none':'block';
+  document.getElementById('err-email').style.display=emailOk?'none':'block';
+  if(!nombre||!cel||!emailOk)return;
+  if(editandoId){
+    const idx=contactos.findIndex(c=>c.id===editandoId);
+    contactos[idx]={...contactos[idx],nombre,celular:cel,email,foto:fotoActual,privado:esPrivado};
+    toast(t('actualizado'));
+  }else{
+    contactos.push({id:siguiente++,nombre,celular:cel,email,color:Math.floor(Math.random()*COLORES.length),foto:fotoActual,privado:esPrivado});
+    toast(t('guardado'));
+  }
+  guardarLS();cerrarModal();renderizar();
+}
+
+function borrar(id){
+  if(modoSoloLectura){toast('🔒 Activa la app para editar contactos');return;}
+  const c=contactos.find(x=>x.id===id);
+  if(!confirm(t('confirmarEliminar')+c.nombre+'?'))return;
+  contactos=contactos.filter(x=>x.id!==id);
+  guardarLS();toast(t('eliminado'));renderizar();
+}
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ── AYUDA ───────────────────────────────────
+function abrirAyuda(){
+  document.getElementById('ayuda-overlay').classList.add('visible');
+}
+function cerrarAyuda(){
+  document.getElementById('ayuda-overlay').classList.remove('visible');
+}
+
+// ══════════════════════════════════════════════
+// INSTALACIÓN PWA
+// ══════════════════════════════════════════════
+let deferredPrompt=null;
+const CLAVE_INST='libreta_inst_cerrada';
+
+function mostrarInstalar(){
+  if(localStorage.getItem(CLAVE_INST))return; // usuario cerró antes, no molestar
+  document.getElementById('instalar-bar').classList.add('visible');
+}
+
+function ocultarInstalar(){
+  document.getElementById('instalar-bar').classList.remove('visible');
+  localStorage.setItem(CLAVE_INST,'1');
+}
+
+function textoInstalar(){
+  // Adaptar textos según idioma actual
+  const textos={
+    es:{titulo:'Instalar en tu teléfono',sub:'Funciona sin internet · ocupa muy poco',btn:'⬇ Instalar'},
+    en:{titulo:'Install on your phone',sub:'Works offline · very lightweight',btn:'⬇ Install'},
+    it:{titulo:'Installa sul tuo telefono',sub:'Funziona offline · occupa pochissimo',btn:'⬇ Installa'},
+    fr:{titulo:'Installer sur votre téléphone',sub:'Fonctionne hors ligne · très léger',btn:'⬇ Installer'},
+    pt:{titulo:'Instalar no seu celular',sub:'Funciona offline · ocupa muito pouco',btn:'⬇ Instalar'},
+    de:{titulo:'Auf deinem Handy installieren',sub:'Funktioniert offline · sehr klein',btn:'⬇ Installieren'},
+  };
+  const tx=textos[idiomaActual]||textos.es;
+  document.getElementById('inst-titulo').textContent=tx.titulo;
+  document.getElementById('inst-sub').textContent=tx.sub;
+  document.getElementById('btn-instalar-ok').textContent=tx.btn;
+}
+
+// Capturar el evento beforeinstallprompt (Chrome/Android)
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  textoInstalar();
+  setTimeout(mostrarInstalar,2000); // mostrar tras 2 seg de uso
+});
+
+// Cuando se instala, ocultar la barra definitivamente
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('instalar-bar').classList.remove('visible');
+  localStorage.removeItem(CLAVE_INST);
+  toast('✓ App instalada');
+});
+
+document.getElementById('btn-instalar-ok').addEventListener('click',async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const{outcome}=await deferredPrompt.userChoice;
+    deferredPrompt=null;
+    if(outcome==='accepted'){
+      document.getElementById('instalar-bar').classList.remove('visible');
+    }
+  } else {
+    // iOS Safari: mostrar instrucción manual
+    const msg={
+      es:'En Safari: toca el botón compartir ↑ y luego "Añadir a pantalla de inicio"',
+      en:'In Safari: tap the Share button ↑ then "Add to Home Screen"',
+      it:'In Safari: tocca Condividi ↑ poi "Aggiungi alla schermata Home"',
+      fr:'Dans Safari: touchez Partager ↑ puis "Sur l\'écran d\'accueil"',
+      pt:'No Safari: toque em Compartilhar ↑ e "Adicionar à tela inicial"',
+      de:'In Safari: Teilen ↑ antippen, dann "Zum Home-Bildschirm"',
+    };
+    alert(msg[idiomaActual]||msg.es);
+  }
+});
+
+// Actualizar textos del botón cuando cambia idioma
+const _cambiarIdioma=cambiarIdioma;
+cambiarIdioma=function(id){_cambiarIdioma(id);textoInstalar()};
+
+// ══════════════════════════════════════════════
+// INICIO
+// ══════════════════════════════════════════════
+// Registrar Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .catch(err => console.log('SW:', err));
+}
+
+cargar();renderIdiomas();aplicarTextos();verificarLicencia();renderizar();
+</script>
+</body>
+</html>
